@@ -1,0 +1,120 @@
+id: tcp
+label: TCP
+nodes:
+- id: tcp-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: serial-net-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"hello"'
+  id: tcp-lines-in
+  type: inject
+  wires:
+  - - tcp-lines-client
+  x: 0
+  y: 0
+- config:
+    host: 127.0.0.1
+    port: 47111
+  id: tcp-lines-client
+  type: tcp
+  wires:
+  - []
+  x: 230
+  y: 0
+- config:
+    host: 127.0.0.1
+    mode: server
+    port: 47111
+  id: tcp-lines-server
+  type: tcp
+  wires:
+  - - tcp-lines-check
+  x: 460
+  y: 0
+- id: tcp-lines-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: A client''s lines reach the server'
+    code:
+      $file: tcp/tcp-lines-check.py
+  wires:
+  - - tcp-lines-light
+    - tcp-report
+- id: tcp-lines-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: A client's lines reach the server
+    group: Tests
+    label: TCP · A client's lines reach the server
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '[1, 2]'
+  id: tcp-reply-in
+  type: inject
+  wires:
+  - - tcp-reply-client
+  x: 0
+  y: 160
+- config:
+    host: 127.0.0.1
+    port: 47112
+  id: tcp-reply-client
+  type: tcp
+  wires:
+  - - tcp-reply-check
+  x: 230
+  y: 160
+- config:
+    host: 127.0.0.1
+    mode: server
+    port: 47112
+  id: tcp-reply-server
+  type: tcp
+  wires:
+  - - tcp-reply-ack
+  x: 460
+  y: 220
+- config:
+    code: "def on_message(msg, send):\n    msg[\"payload\"] = {\"got\": msg[\"payload\"]}\n    return msg\n"
+    name: ack
+  id: tcp-reply-ack
+  type: function
+  wires:
+  - - tcp-reply-server
+  x: 690
+  y: 220
+- id: tcp-reply-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: The server replies to its client'
+    code:
+      $file: tcp/tcp-reply-check.py
+  wires:
+  - - tcp-reply-light
+    - tcp-report
+- id: tcp-reply-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: The server replies to its client
+    group: Tests
+    label: TCP · The server replies to its client
+    property: ok
+  wires: []

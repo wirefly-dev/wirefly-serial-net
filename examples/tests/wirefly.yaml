@@ -1,0 +1,6 @@
+name: serial-net-tests
+flows:
+- summary
+- udp
+- tcp
+- serial

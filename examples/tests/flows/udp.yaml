@@ -1,0 +1,166 @@
+id: udp
+label: UDP
+nodes:
+- id: udp-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: serial-net-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '{"t": 21.5}'
+  id: udp-json-in
+  type: inject
+  wires:
+  - - udp-json-out
+  x: 0
+  y: 0
+- config:
+    host: 127.0.0.1
+    port: 47101
+  id: udp-json-out
+  type: udp
+  wires:
+  - []
+  x: 230
+  y: 0
+- config:
+    listen: 47101
+  id: udp-json-listen
+  type: udp
+  wires:
+  - - udp-json-check
+  x: 460
+  y: 0
+- id: udp-json-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: JSON goes and comes back as JSON'
+    code:
+      $file: udp/udp-json-check.py
+  wires:
+  - - udp-json-light
+    - udp-report
+- id: udp-json-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: JSON goes and comes back as JSON
+    group: Tests
+    label: UDP · JSON goes and comes back as JSON
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"ping"'
+  id: udp-reply-in
+  type: inject
+  wires:
+  - - udp-reply-a
+  x: 0
+  y: 160
+- config:
+    host: 127.0.0.1
+    listen: 47103
+    port: 47102
+  id: udp-reply-a
+  type: udp
+  wires:
+  - - udp-reply-check
+  x: 230
+  y: 160
+- config:
+    listen: 47102
+  id: udp-reply-b
+  type: udp
+  wires:
+  - - udp-reply-pong
+  x: 460
+  y: 220
+- config:
+    code: "def on_message(msg, send):\n    msg[\"host\"], msg[\"port\"], msg[\"payload\"] = msg[\"remote\"][\"host\"\
+      ], msg[\"remote\"][\"port\"], \"pong\"\n    return msg\n"
+    name: pong
+  id: udp-reply-pong
+  type: function
+  wires:
+  - - udp-reply-b
+  x: 690
+  y: 220
+- id: udp-reply-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: A reply reaches the sender'
+    code:
+      $file: udp/udp-reply-check.py
+  wires:
+  - - udp-reply-light
+    - udp-report
+- id: udp-reply-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: A reply reaches the sender
+    group: Tests
+    label: UDP · A reply reaches the sender
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"lost"'
+  id: udp-nowhere-in
+  type: inject
+  wires:
+  - - udp-nowhere-out
+  x: 0
+  y: 320
+- config: {}
+  id: udp-nowhere-out
+  type: udp
+  wires:
+  - []
+  x: 230
+  y: 320
+- config:
+    nodes:
+    - udp-nowhere-out
+    scope: selected nodes
+  id: udp-nowhere-catch
+  type: catch
+  wires:
+  - - udp-nowhere-check
+  x: 460
+  y: 320
+- id: udp-nowhere-check
+  type: function
+  x: 920
+  y: 320
+  config:
+    name: 'check: No destination is an error'
+    code:
+      $file: udp/udp-nowhere-check.py
+  wires:
+  - - udp-nowhere-light
+    - udp-report
+- id: udp-nowhere-light
+  type: ui-light
+  x: 1150
+  y: 320
+  config:
+    name: No destination is an error
+    group: Tests
+    label: UDP · No destination is an error
+    property: ok
+  wires: []

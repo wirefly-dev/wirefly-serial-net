@@ -1,0 +1,22 @@
+# What Wirefly reads to install this pack: see "Make a pack" in Wirefly's documentation.
+[pack]
+name = "serial-net"
+title = "Serial, TCP & UDP"
+version = "0.1.0"
+description = "Talk to an Arduino or an ESP32 on a serial port, to devices over TCP, and to anything over UDP"
+license = "MIT"
+authors = ["X99"]
+homepage = "https://github.com/wirefly-dev/wirefly-serial-net"
+wirefly = ">=0.17"
+
+[python]
+requires = ["pyserial-asyncio-fast>=0.16,<1"]
+
+[nodes]
+files = ["serial_net_nodes.py"]
+
+[examples]
+flows = ["examples/serial-net.yaml"]
+
+[tests]
+flows = "examples/tests"
